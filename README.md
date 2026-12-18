@@ -54,3 +54,8 @@ These six categories are subjective judgments that a deterministic contract cann
 ## License
 
 MIT — free to fork, redeploy, and extend with new categories.
+## Deployed on studionet
+
+- Contract: `0xB40eaA52dfE8f516e765bBc50254BdC7b544a5a4` (GenLayer studionet, chain 61999)
+- The live demo points at this contract by default, so **Read latest verdict** works immediately.
+- Verified end to end on 18 Dec 2026: the fact-check example "Did the Eiffel Tower open to the public in 1889?" was submitted from the live site, reached validator consensus, and the stored verdict read back from the contract was `SUPPORTED` with confidence `100`.
