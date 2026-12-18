@@ -122,12 +122,12 @@ async function rpc(method, params) {
 }
 async function ensureAccount() {
   if (account) return account;
-  const saved = localStorage.getItem("verdicthub_pk");
-  account = saved ? createAccount(saved) : createAccount();
+  let saved = localStorage.getItem("verdicthub_pk");
+  if (!saved) { saved = "0x" + [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("verdicthub_pk", saved); } account = createAccount(saved);
   if (account.privateKey) localStorage.setItem("verdicthub_pk", account.privateKey);
   $("accountInfo").textContent = "Account: " + account.address;
   log("Studionet account ready: " + account.address);
-  try { log({ faucet: await rpc("sim_fundAccount", [account.address, 1000000000000000000000]) }); }
+  try { log({ faucet: await rpc("sim_fundAccount", [account.address, 10000000000000000000]) }); }
   catch (e) { log("Faucet request failed: " + e.message); }
   try {
     const balance = await client.getBalance({ address: account.address });
