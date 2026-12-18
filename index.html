@@ -82,7 +82,7 @@ import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 import { TransactionStatus } from "https://esm.sh/genlayer-js@2.2.1/types";
 const RPC = "https://studio.genlayer.com/api";
 const CODE_URL = "https://raw.githubusercontent.com/DeeLea/verdict-hub-genlayer/main/contracts/verdict_hub.py";
-const DEFAULT_CONTRACT = "";
+const DEFAULT_CONTRACT = "0x99A93AC54793203f8A04a45D827a0C520e08b01a";
 const $ = (id) => document.getElementById(id);
 const logEl = $("log");
 let account = null;
@@ -185,7 +185,7 @@ async function submitCase() {
     const acc = await ensureAccount();
     const category = $("category").value;
     const args = [category, $("question").value, $("context").value];
-    const estimate = await client.estimateTransactionFeesForWrite({ account: acc, address, functionName: "adjudicate", args });
+    const estimate = await client.estimateTransactionFees();
     log("Estimated write feeValue: " + estimate.feeValue.toString());
     log("Submitting " + category + " case for validator consensus...");
     const hash = await client.writeContract({ account: acc, address, functionName: "adjudicate", args, value: 0n, fees: { distribution: estimate.distribution, feeValue: estimate.feeValue } });
