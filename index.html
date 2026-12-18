@@ -34,9 +34,7 @@ a{color:#9db8ff}.small{color:var(--muted);font-size:14px;line-height:1.55}
 <span class="badge">FREE ON GENLAYER STUDIONET · ENGLISH</span>
 <h1>VerdictHub</h1>
 <p class="lead">One Intelligent Contract, every adjudication category. Submit a case and GenLayer validators reach consensus on an LLM verdict, stored on-chain with its reasoning and confidence.</p>
-
 <div class="grid" id="cats"></div>
-
 <section class="card">
 <h2>1. Free studionet account &amp; contract</h2>
 <p class="small">No wallet extension and no real funds: this page creates a studionet account in your browser, requests test GEN from the simulator faucet, and can deploy the VerdictHub contract from the public GitHub source. The account key stays in your browser local storage — use it only on studionet.</p>
@@ -49,7 +47,6 @@ a{color:#9db8ff}.small{color:var(--muted);font-size:14px;line-height:1.55}
 </div>
 <p class="small" id="accountInfo">Account: not created yet.</p>
 </section>
-
 <section class="card">
 <h2>2. Submit a case</h2>
 <label for="category">Category</label>
@@ -70,7 +67,6 @@ a{color:#9db8ff}.small{color:var(--muted);font-size:14px;line-height:1.55}
 <button class="action" id="submitBtn" type="button">Submit for verdict</button>
 </div>
 </section>
-
 <section class="card">
 <h2>Verdict</h2>
 <div class="verdict" id="verdictTitle">No verdict loaded yet</div>
@@ -80,12 +76,10 @@ a{color:#9db8ff}.small{color:var(--muted);font-size:14px;line-height:1.55}
 <p class="small">Source: <a href="https://github.com/DeeLea/verdict-hub-genlayer">github.com/DeeLea/verdict-hub-genlayer</a> · Contract: <a href="https://github.com/DeeLea/verdict-hub-genlayer/blob/main/contracts/verdict_hub.py">contracts/verdict_hub.py</a> · Network: GenLayer studionet (chain 61999, temporary test data).</p>
 </section>
 </main>
-
 <script type="module">
 import { createClient, createAccount } from "https://esm.sh/genlayer-js@2.2.1";
 import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 import { TransactionStatus } from "https://esm.sh/genlayer-js@2.2.1/types";
-
 const RPC = "https://studio.genlayer.com/api";
 const CODE_URL = "https://raw.githubusercontent.com/DeeLea/verdict-hub-genlayer/main/contracts/verdict_hub.py";
 const DEFAULT_CONTRACT = "";
@@ -93,7 +87,6 @@ const $ = (id) => document.getElementById(id);
 const logEl = $("log");
 let account = null;
 const client = createClient({ chain: studionet });
-
 const CATEGORIES = [
   ["fact-check", "Fact-check", "SUPPORTED / REFUTED"],
   ["quote", "Quote", "AUTHENTIC / MISATTRIBUTED"],
@@ -110,30 +103,19 @@ const EXAMPLES = {
   "content-review": ["Should this post be approved under the community policy?", "Policy: no spam, no harassment, educational posts allowed. Post: a tutorial explaining how photosynthesis works, with no links and no insults."],
   "agent-task": ["Did the agent complete the task: summarize the article in exactly three bullet points?", "Task output: three bullet points, each one sentence, covering the article's main claim, evidence, and conclusion."],
 };
-
 function log(message) {
   const text = typeof message === "string" ? message : JSON.stringify(message, (k, v) => typeof v === "bigint" ? v.toString() : v, 2);
   logEl.textContent = text + "\n\n" + logEl.textContent;
 }
 function setBusy(id, busy) { $(id).disabled = busy; }
 function contractAddress() { return $("contract").value.trim(); }
-
 function renderCats() {
-  $("cats").innerHTML = CATEGORIES.map(([key, title, labels]) =>
-    `<button type="button" class="cat" data-cat="${key}"><b>${title}</b><span>${labels}</span></button>`).join("");
-  document.querySelectorAll(".cat").forEach((el) => el.addEventListener("click", () => {
-    $("category").value = el.dataset.cat; syncCats(); fillExample();
-  }));
+  $("cats").innerHTML = CATEGORIES.map(([key, title, labels]) => `<button type="button" class="cat" data-cat="${key}"><b>${title}</b><span>${labels}</span></button>`).join("");
+  document.querySelectorAll(".cat").forEach((el) => el.addEventListener("click", () => { $("category").value = el.dataset.cat; syncCats(); fillExample(); }));
   syncCats();
 }
-function syncCats() {
-  document.querySelectorAll(".cat").forEach((el) => el.classList.toggle("active", el.dataset.cat === $("category").value));
-}
-function fillExample() {
-  const [q, c] = EXAMPLES[$("category").value];
-  $("question").value = q; $("context").value = c;
-}
-
+function syncCats() { document.querySelectorAll(".cat").forEach((el) => el.classList.toggle("active", el.dataset.cat === $("category").value)); }
+function fillExample() { const [q, c] = EXAMPLES[$("category").value]; $("question").value = q; $("context").value = c; }
 async function rpc(method, params) {
   const res = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
   return res.json();
@@ -145,28 +127,21 @@ async function ensureAccount() {
   if (account.privateKey) localStorage.setItem("verdicthub_pk", account.privateKey);
   $("accountInfo").textContent = "Account: " + account.address;
   log("Studionet account ready: " + account.address);
-  try {
-    const funded = await rpc("sim_fundAccount", [account.address, 10000000000000000000]);
-    log({ faucet: funded });
-  } catch (e) { log("Faucet request failed: " + e.message); }
+  try { log({ faucet: await rpc("sim_fundAccount", [account.address, 1000000000000000000000]) }); }
+  catch (e) { log("Faucet request failed: " + e.message); }
   try {
     const balance = await client.getBalance({ address: account.address });
     $("accountInfo").textContent = "Account: " + account.address + " · Balance: " + balance.toString();
   } catch (e) { log("Balance check: " + e.message); }
   return account;
 }
-
 function showVerdict(raw) {
   try {
     const data = typeof raw === "string" ? JSON.parse(raw) : raw;
     $("verdictTitle").textContent = data.verdict || "Verdict";
     $("verdictBody").textContent = `Category: ${data.category} · Confidence: ${data.confidence} · ${data.reasoning} (Question: ${data.question})`;
-  } catch {
-    $("verdictTitle").textContent = "Latest verdict";
-    $("verdictBody").textContent = String(raw);
-  }
+  } catch { $("verdictTitle").textContent = "Latest verdict"; $("verdictBody").textContent = String(raw); }
 }
-
 async function readLatest() {
   const address = contractAddress();
   if (!address) { log("Paste or deploy a contract address first."); return; }
@@ -179,15 +154,16 @@ async function readLatest() {
   } catch (e) { log("Read failed: " + (e.message || e)); }
   setBusy("readBtn", false);
 }
-
 async function deploy() {
   setBusy("deployBtn", true);
   try {
     const acc = await ensureAccount();
     log("Fetching contract source from GitHub...");
     const code = await (await fetch(CODE_URL)).text();
+    const estimate = await client.estimateTransactionFees();
+    log("Estimated deploy feeValue: " + estimate.feeValue.toString());
     log("Deploying VerdictHub to studionet...");
-    const hash = await client.deployContract({ account: acc, code, args: [] });
+    const hash = await client.deployContract({ account: acc, code, args: [], fees: { distribution: estimate.distribution, feeValue: estimate.feeValue } });
     log("Deploy transaction: " + hash);
     const receipt = await client.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, retries: 90, interval: 5000 });
     log(receipt);
@@ -197,13 +173,10 @@ async function deploy() {
       localStorage.setItem("verdicthub_contract", found);
       log("Contract deployed at: " + found);
       await readLatest();
-    } else {
-      log("Deploy accepted. Copy the contract address from the receipt above into the Contract address field.");
-    }
+    } else { log("Deploy accepted. Copy the contract address from the receipt above into the Contract address field."); }
   } catch (e) { log("Deploy failed: " + (e.message || e)); }
   setBusy("deployBtn", false);
 }
-
 async function submitCase() {
   const address = contractAddress();
   if (!address) { log("Paste or deploy a contract address first."); return; }
@@ -211,11 +184,11 @@ async function submitCase() {
   try {
     const acc = await ensureAccount();
     const category = $("category").value;
+    const args = [category, $("question").value, $("context").value];
+    const estimate = await client.estimateTransactionFeesForWrite({ account: acc, address, functionName: "adjudicate", args });
+    log("Estimated write feeValue: " + estimate.feeValue.toString());
     log("Submitting " + category + " case for validator consensus...");
-    const hash = await client.writeContract({
-      account: acc, address, functionName: "adjudicate",
-      args: [category, $("question").value, $("context").value], value: 0n,
-    });
+    const hash = await client.writeContract({ account: acc, address, functionName: "adjudicate", args, value: 0n, fees: { distribution: estimate.distribution, feeValue: estimate.feeValue } });
     log("Write transaction: " + hash);
     const receipt = await client.waitForTransactionReceipt({ hash, status: TransactionStatus.ACCEPTED, retries: 90, interval: 5000 });
     log(receipt);
@@ -225,7 +198,6 @@ async function submitCase() {
   } catch (e) { log("Submit failed: " + (e.message || e)); }
   setBusy("submitBtn", false);
 }
-
 $("category").addEventListener("change", syncCats);
 $("exampleBtn").addEventListener("click", fillExample);
 $("accountBtn").addEventListener("click", () => ensureAccount().catch((e) => log("Account failed: " + e.message)));
