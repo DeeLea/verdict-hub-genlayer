@@ -9,8 +9,6 @@ class VerdictHub(gl.Contract):
     last_verdict: str
 
     def __init__(self):
-        self.verdicts = TreeMap()
-        self.history = DynArray()
         self.last_verdict = ""
 
     @gl.public.write
