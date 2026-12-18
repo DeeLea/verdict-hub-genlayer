@@ -49,13 +49,13 @@ class VerdictHub(gl.Contract):
                     result = {}
             if not isinstance(result, dict):
                 result = {}
-            return {
+            return json.dumps({
                 "category": key,
                 "question": clean_question,
                 "verdict": str(result.get("verdict", "INCONCLUSIVE")).upper()[:40],
                 "confidence": str(result.get("confidence", "0"))[:3],
                 "reasoning": str(result.get("reasoning", "Not enough evidence to decide."))[:1000],
-            }
+            }, sort_keys=True)
 
         verdict_data = gl.eq_principle.prompt_non_comparative(
             leader_fn,
@@ -67,7 +67,7 @@ class VerdictHub(gl.Contract):
                 "INCONCLUSIVE is used when evidence is insufficient."
             ),
         )
-        stored = json.dumps(verdict_data, sort_keys=True)
+        stored = verdict_data
         self.verdicts[key] = stored
         self.history.append(stored)
         self.last_verdict = stored
