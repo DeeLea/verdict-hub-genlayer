@@ -82,7 +82,7 @@ import { studionet } from "https://esm.sh/genlayer-js@2.2.1/chains";
 import { TransactionStatus } from "https://esm.sh/genlayer-js@2.2.1/types";
 const RPC = "https://studio.genlayer.com/api";
 const CODE_URL = "https://raw.githubusercontent.com/DeeLea/verdict-hub-genlayer/main/contracts/verdict_hub.py";
-const DEFAULT_CONTRACT = "0x99A93AC54793203f8A04a45D827a0C520e08b01a";
+const DEFAULT_CONTRACT = "0xB40eaA52dfE8f516e765bBc50254BdC7b544a5a4";
 const $ = (id) => document.getElementById(id);
 const logEl = $("log");
 let account = null;
@@ -137,7 +137,7 @@ async function ensureAccount() {
 }
 function showVerdict(raw) {
   try {
-    const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+    const data = typeof raw === "string" ? JSON.parse(raw.replace(/```json|```/g, "").trim()) : raw;
     $("verdictTitle").textContent = data.verdict || "Verdict";
     $("verdictBody").textContent = `Category: ${data.category} · Confidence: ${data.confidence} · ${data.reasoning} (Question: ${data.question})`;
   } catch { $("verdictTitle").textContent = "Latest verdict"; $("verdictBody").textContent = String(raw); }
